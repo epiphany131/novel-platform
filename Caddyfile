@@ -1,0 +1,28 @@
+{
+  email {$ACME_EMAIL}
+  admin off
+  servers {
+    protocols h1 h2 h3
+  }
+}
+
+{$DOMAIN} {
+  encode zstd gzip
+
+  @blocked path /.env /.git/* /data/* /database/* /node_modules/* /package*.json
+  respond @blocked 404
+
+  reverse_proxy novel-platform:3111 {
+    header_up X-Real-IP {remote_host}
+  }
+
+  header {
+    -Server
+    Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  }
+
+  log {
+    output stdout
+    format json
+  }
+}

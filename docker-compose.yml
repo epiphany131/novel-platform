@@ -1,0 +1,47 @@
+services:
+  novel-platform:
+    image: ${NOVEL_IMAGE:-novel-platform}:${IMAGE_TAG:-latest}
+    build:
+      context: .
+    init: true
+    ports:
+      - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-3111}:3111"
+    volumes:
+      - novel-data:/app/data
+    environment:
+      NODE_ENV: production
+      PORT: 3111
+      DB_PATH: /app/data/novel.db
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env before starting}
+      SITE_NAME: ${SITE_NAME:-墨阅书斋}
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+      COVER_MAX_FILE_SIZE: ${COVER_MAX_FILE_SIZE:-2097152}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3111/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - novel-network
+
+volumes:
+  novel-data:
+
+networks:
+  novel-network:
+    driver: bridge

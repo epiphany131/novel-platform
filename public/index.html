@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="墨阅书斋，中文小说阅读与创作平台">
+  <title>墨阅书斋</title>
+
+  <!-- PWA：可安装到主屏幕，已缓存章节可离线续读。 -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#f7f5f0">
+  <meta name="application-name" content="墨阅书斋">
+  <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <!-- iOS 至今不读 manifest 的 display/name，仍需这几个私有标签才能全屏启动。 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="墨阅书斋">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/static/css/reader.css">
+  <script type="module" src="/static/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#app">跳到正文</a>
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" data-link aria-label="返回首页">
+        <span class="brand-mark" aria-hidden="true">墨</span>
+        <span><strong id="brand-name">墨阅书斋</strong><small id="brand-tagline">在这里写下你的故事</small></span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">菜单</button>
+      <nav class="site-nav" id="site-nav" aria-label="主导航">
+        <a href="/" data-link>首页</a>
+        <a href="/library" data-link>书库</a>
+        <a href="/rank" data-link>榜单</a>
+        <a href="/shelf" data-link>书架</a>
+        <!-- 书源是可选功能，默认关闭：由 applySite 按站点设置决定是否显示。 -->
+        <a href="/sources" data-link id="nav-sources" hidden>书源</a>
+      </nav>
+      <form class="header-search" id="header-search" role="search">
+        <label class="sr-only" for="global-search">搜索作品或章节</label>
+        <input id="global-search" name="q" type="search" maxlength="60" placeholder="搜索书名、作者、章节" autocomplete="off">
+        <button type="submit">搜索</button>
+      </form>
+      <div class="account-nav" id="account-nav" aria-label="账户导航"></div>
+    </div>
+  </header>
+
+  <div class="route-progress" id="route-progress" aria-hidden="true"></div>
+  <main id="app" tabindex="-1" aria-live="polite">
+    <div class="page-shell"><div class="skeleton hero-skeleton"></div><div class="card-grid"><div class="skeleton card-skeleton"></div><div class="skeleton card-skeleton"></div><div class="skeleton card-skeleton"></div></div></div>
+  </main>
+
+  <footer class="site-footer" id="site-footer">
+    <div class="footer-inner">
+      <div><strong id="footer-name">墨阅书斋</strong><p id="footer-description">一个自托管的小说发布与阅读平台。</p></div>
+      <nav aria-label="页脚导航"><a href="/about" data-link>关于本站</a><a href="/library" data-link>浏览书库</a><a href="/studio" data-link>开始创作</a></nav>
+      <p><span id="footer-text"></span> <span id="footer-icp"></span></p>
+    </div>
+  </footer>
+
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!--
+    移动端底部标签栏：窄屏与安装后的 standalone 模式下显示，
+    位置固定在安全区之上，避免被 iOS 的 home indicator 盖住。
+    阅读页会隐藏它，把整屏留给正文。
+  -->
+  <nav class="tab-bar-mobile" id="tab-bar" aria-label="底部导航" hidden>
+    <a href="/" data-link data-tab="/"><span aria-hidden="true">首</span><small>首页</small></a>
+    <a href="/library" data-link data-tab="/library"><span aria-hidden="true">库</span><small>书库</small></a>
+    <a href="/rank" data-link data-tab="/rank"><span aria-hidden="true">榜</span><small>榜单</small></a>
+    <a href="/shelf" data-link data-tab="/shelf"><span aria-hidden="true">架</span><small>书架</small></a>
+    <a href="/me" data-link data-tab="/me"><span aria-hidden="true">我</span><small>我的</small></a>
+  </nav>
+
+  <div class="offline-banner" id="offline-banner" role="status" hidden>当前处于离线状态，仅可阅读已缓存内容</div>
+
+  <dialog class="app-dialog" id="app-dialog" aria-labelledby="dialog-title">
+    <form method="dialog" class="dialog-card">
+      <div class="dialog-head"><h2 id="dialog-title">确认操作</h2><button class="icon-button" value="cancel" aria-label="关闭对话框">×</button></div>
+      <div id="dialog-body"></div>
+      <div class="dialog-actions" id="dialog-actions"><button class="button secondary" value="cancel">取消</button><button class="button danger" value="confirm">确认</button></div>
+    </form>
+  </dialog>
+  <noscript><div class="noscript">本站需要启用 JavaScript 才能使用阅读与创作功能。</div></noscript>
+</body>
+</html>
