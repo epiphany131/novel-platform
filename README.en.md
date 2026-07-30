@@ -11,6 +11,12 @@ cp .env.example .env      # edit ADMIN_PASSWORD
 docker compose up -d      # visit http://127.0.0.1:3111
 ```
 
+Docker images are automatically built and published to GitHub Container Registry:
+
+```bash
+docker pull ghcr.io/epiphany131/novel-platform:latest
+```
+
 [**中文版**](README.md) · [Deployment guide](DOCKER.md) · [Security](SECURITY.md)
 
 ---

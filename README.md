@@ -13,6 +13,12 @@ cp .env.example .env      # 修改 ADMIN_PASSWORD
 docker compose up -d      # 访问 http://127.0.0.1:3111
 ```
 
+Docker 镜像自动构建于 GitHub Container Registry：
+
+```bash
+docker pull ghcr.io/epiphany131/novel-platform:latest
+```
+
 ---
 
 ## 目录
