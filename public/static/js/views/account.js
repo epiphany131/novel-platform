@@ -9,9 +9,9 @@ function shell(...children) { return h('div', { className: 'page-shell' }, ...ch
 function authPage(ctx, mode) {
   const login = mode === 'login';
   const next = ctx.url.searchParams.get('next') || (login ? '/' : '/');
-  const form = h('form', { id: 'auth-form' },
+  const form = h('form', { id: 'auth-form', attrs: { novalidate: '' } },
     field('username', '用户名', { attrs: { required: true, minlength: 3, maxlength: 30, autocomplete: 'username', autocapitalize: 'none' }, placeholder: '3—30 个字符' }),
-    login ? null : field('email', '电子邮箱', { type: 'email', attrs: { required: true, maxlength: 120, autocomplete: 'email' }, placeholder: '用于账号联系' }),
+    login ? null : field('email', '电子邮箱', { type: 'email', attrs: { maxlength: 120, autocomplete: 'email' }, placeholder: '用于账号联系' }),
     login ? null : field('displayName', '昵称', { attrs: { maxlength: 30, autocomplete: 'nickname' }, placeholder: '留空则与用户名相同' }),
     field('password', '密码', { type: 'password', attrs: { required: true, minlength: login ? 1 : 10, maxlength: 128, autocomplete: login ? 'current-password' : 'new-password' }, hint: login ? '' : '至少 10 位，建议混合大小写字母、数字与符号。' }),
     login ? null : field('confirmPassword', '确认密码', { type: 'password', attrs: { required: true, minlength: 10, maxlength: 128, autocomplete: 'new-password' } }),
@@ -134,10 +134,10 @@ export async function meView(ctx) {
   const data = await api.get('/api/auth/me', { signal: ctx.signal });
   const user = data.user;
   ctx.setUser(user);
-  const profileForm = h('form', {},
+  const profileForm = h('form', { attrs: { novalidate: '' } },
     h('div', { className: 'form-grid' },
       field('displayName', '昵称', { value: user.displayName, attrs: { maxlength: 30 } }),
-      field('email', '电子邮箱', { type: 'email', value: user.email, attrs: { maxlength: 120, required: true } }),
+      field('email', '电子邮箱', { type: 'email', value: user.email, attrs: { maxlength: 120 } }),
       field('bio', '个人简介', { className: 'full', type: 'textarea', value: user.bio, attrs: { maxlength: 500 }, placeholder: '介绍一下你自己' })
     ),
     h('div', { className: 'form-actions' }, h('button', { className: 'button', type: 'submit', text: '保存资料' }))
@@ -147,7 +147,7 @@ export async function meView(ctx) {
     try { const result = await api.patch('/api/auth/profile', formValues(profileForm)); ctx.setUser(result.user); ctx.toast('个人资料已保存'); }
     catch (error) { ctx.toast(error.message, 'error'); } finally { setFormBusy(profileForm, false); }
   });
-  const passwordForm = h('form', {},
+  const passwordForm = h('form', { attrs: { novalidate: '' } },
     field('currentPassword', '当前密码', { type: 'password', attrs: { required: true, autocomplete: 'current-password' } }),
     field('newPassword', '新密码', { type: 'password', attrs: { required: true, minlength: 10, maxlength: 128, autocomplete: 'new-password' }, hint: '至少 10 位，且不能与当前密码相同。' }),
     h('div', { className: 'form-actions' }, h('button', { className: 'button', type: 'submit', text: '修改密码' }))
