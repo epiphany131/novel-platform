@@ -133,6 +133,7 @@ module.exports = function createAuthRoutes({ db, auth, limiters }) {
 
   router.patch('/profile', auth.csrf, wrap(async (req, res) => {
     const parsed = collect([
+      ['username', req.body?.username === undefined ? { ok: true, value: undefined } : validateUsername(req.body?.username)],
       ['displayName', optionalLine(req.body?.displayName, { field: '昵称', max: 30 })],
       ['email', validateEmail(req.body?.email)],
       ['bio', optionalText(req.body?.bio, { field: '个人简介', max: 500 })]
@@ -140,12 +141,22 @@ module.exports = function createAuthRoutes({ db, auth, limiters }) {
     if (!parsed.ok) return badRequest(res, parsed.error);
 
     const patch = {};
-    if (req.body?.displayName !== undefined) patch.displayName = parsed.value.displayName || req.auth.user.username;
+    if (req.body?.username !== undefined) {
+      const requested = parsed.value.username;
+      if (requested !== req.auth.user.username && db.users.usernameTaken(requested)) {
+        return fail(res, 409, '该用户名已被占用', 'USERNAME_TAKEN');
+      }
+      patch.username = requested;
+      // 用户名与昵称同步：改用户名时昵称强制跟随，忽略表单里的昵称字段。
+      patch.displayName = requested;
+    } else if (req.body?.displayName !== undefined) {
+      patch.displayName = parsed.value.displayName || req.auth.user.username;
+    }
     if (req.body?.email !== undefined) patch.email = parsed.value.email;
     if (req.body?.bio !== undefined) patch.bio = parsed.value.bio;
 
     const updated = db.users.updateProfile(req.auth.user.id, patch);
-    if (patch.displayName !== undefined) db.novels.reindexByAuthor(updated.id);
+    if (patch.displayName !== undefined || patch.username !== undefined) db.novels.reindexByAuthor(updated.id);
     return res.json({ user: selfUser(updated, { unreadCount: db.notifications.countUnread(updated.id) }) });
   }));
 

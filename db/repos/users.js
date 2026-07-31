@@ -63,9 +63,15 @@ module.exports = function createUsers({ db, transaction }) {
     return findById(user.id);
   }
 
-  function updateProfile(id, { displayName, email, bio }) {
+  function updateProfile(id, { username, displayName, email, bio }) {
     const fields = [];
     const params = { id, updated_at: nowIso() };
+    // 用户名与昵称同步：改用户名时显示名强制跟随，保证全站落款统一。
+    if (username !== undefined) {
+      fields.push('username = :username', 'username_lower = :username_lower', 'display_name = :username');
+      params.username = username;
+      params.username_lower = username.toLowerCase();
+    }
     if (displayName !== undefined) { fields.push('display_name = :display_name'); params.display_name = displayName; }
     if (email !== undefined) { fields.push('email = :email'); params.email = email; }
     if (bio !== undefined) { fields.push('bio = :bio'); params.bio = bio; }

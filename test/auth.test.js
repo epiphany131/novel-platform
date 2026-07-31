@@ -275,6 +275,50 @@ test('资料更新校验输入并同步搜索索引里的作者名', async (t) =
   assertStatus(tooLong, 400);
 });
 
+test('修改用户名时昵称自动同步，且用户名保持唯一', async (t) => {
+  const ctx = await createTestContext(t);
+  const oldName = randomUsername('sync');
+  await ctx.client.register({ displayName: `${oldName}的昵称` });
+
+  // 占位一个与目标冲突的用户名。
+  const taken = randomUsername('sync2');
+  const other = ctx.newClient();
+  assertStatus((await other.register({ username: taken })).response, 201);
+
+  // 改用户名 → 昵称同步为新用户名（忽略表单里同时提交的旧昵称）。
+  const updated = await ctx.client.request('/api/auth/profile', {
+    method: 'PATCH', csrf: true,
+    body: { username: randomUsername('renamed'), displayName: '想保留的旧昵称' }
+  });
+  assertStatus(updated, 200);
+  assert.equal(updated.json.user.username, updated.json.user.displayName, '昵称必须跟随用户名');
+
+  // 冲突的用户名返回 409，且不产生任何变更。
+  const conflict = await ctx.client.request('/api/auth/profile', {
+    method: 'PATCH', csrf: true, body: { username: taken }
+  });
+  assertStatus(conflict, 409);
+  assert.equal(conflict.json.code, 'USERNAME_TAKEN');
+
+  const me = await ctx.client.request('/api/auth/me');
+  assertStatus(me, 200);
+  assert.equal(me.json.user.username, updated.json.user.username, '冲突后用户名不应被改动');
+
+  // 只改昵称（不带 username）仍可独立设置显示名。
+  const nickOnly = await ctx.client.request('/api/auth/profile', {
+    method: 'PATCH', csrf: true, body: { displayName: '独立昵称' }
+  });
+  assertStatus(nickOnly, 200);
+  assert.equal(nickOnly.json.user.displayName, '独立昵称');
+  assert.equal(nickOnly.json.user.username, updated.json.user.username, '改昵称不应影响用户名');
+
+  // 非法用户名格式被拒。
+  const invalid = await ctx.client.request('/api/auth/profile', {
+    method: 'PATCH', csrf: true, body: { username: '<bad>' }
+  });
+  assertStatus(invalid, 400);
+});
+
 test('未认证访问受保护接口返回 401 而不是 500', async (t) => {
   const ctx = await createTestContext(t);
   for (const path of ['/api/studio/overview', '/api/shelf', '/api/notifications', '/api/admin/overview']) {

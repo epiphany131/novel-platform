@@ -136,12 +136,17 @@ export async function meView(ctx) {
   ctx.setUser(user);
   const profileForm = h('form', { attrs: { novalidate: '' } },
     h('div', { className: 'form-grid' },
-      field('displayName', '昵称', { value: user.displayName, attrs: { maxlength: 30 } }),
+      field('username', '用户名', { value: user.username, attrs: { required: true, minlength: 2, maxlength: 30 }, hint: '登录用的名字，全站唯一；修改后昵称会自动同步。' }),
+      field('displayName', '昵称', { value: user.displayName, attrs: { maxlength: 30 }, hint: '公开显示的名字，修改用户名后会自动跟随。' }),
       field('email', '电子邮箱', { type: 'email', value: user.email, attrs: { maxlength: 120 } }),
       field('bio', '个人简介', { className: 'full', type: 'textarea', value: user.bio, attrs: { maxlength: 500 }, placeholder: '介绍一下你自己' })
     ),
     h('div', { className: 'form-actions' }, h('button', { className: 'button', type: 'submit', text: '保存资料' }))
   );
+  // 用户名与昵称同步：改用户名时，昵称输入框自动跟随（服务端同样强制同步）。
+  const usernameInput = profileForm.elements.username;
+  const displayNameInput = profileForm.elements.displayName;
+  usernameInput.addEventListener('input', () => { displayNameInput.value = usernameInput.value; });
   profileForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     // 先读值再禁用：FormData 会跳过 disabled 控件，顺序反了会提交空对象。
@@ -171,7 +176,7 @@ export async function meView(ctx) {
     } } })
   ));
   const content = h('div', {},
-    h('section', { className: 'card panel' }, h('h2', { text: '个人资料' }), h('p', { className: 'muted', text: `用户名：${user.username} · 身份：${labels[user.role] || user.role}` }), profileForm),
+    h('section', { className: 'card panel' }, h('h2', { text: '个人资料' }), h('p', { className: 'muted', text: `身份：${labels[user.role] || user.role} · 用户名与昵称同步更新` }), profileForm),
     h('section', { className: 'card panel' }, h('h2', { text: '账号安全' }), security)
   );
   return shell(pageHead('个人设置', '管理公开资料与账号安全'), h('div', { className: 'account-layout' }, consoleNav('account', '/me', user.role), content));
