@@ -487,8 +487,9 @@ export async function adminCategoriesView(ctx) {
   );
   createForm.addEventListener('submit', async (event) => {
     event.preventDefault();
+    const values = formValues(createForm);
     setFormBusy(createForm, true, '创建中…');
-    try { await api.post('/api/admin/categories', formValues(createForm)); ctx.toast('分类已创建'); ctx.refresh(); }
+    try { await api.post('/api/admin/categories', values); ctx.toast('分类已创建'); ctx.refresh(); }
     catch (error) { ctx.toast(error.message, 'error'); setFormBusy(createForm, false); }
   });
 
@@ -501,8 +502,9 @@ export async function adminCategoriesView(ctx) {
     );
     editRow.addEventListener('submit', async (event) => {
       event.preventDefault();
+      const values = formValues(editRow);
       setFormBusy(editRow, true, '保存中…');
-      try { await api.patch(`/api/admin/categories/${item.id}`, formValues(editRow)); ctx.toast('分类已更新'); ctx.refresh(); }
+      try { await api.patch(`/api/admin/categories/${item.id}`, values); ctx.toast('分类已更新'); ctx.refresh(); }
       catch (error) { ctx.toast(error.message, 'error'); setFormBusy(editRow, false); }
     });
     return [
@@ -549,8 +551,9 @@ export async function adminSensitiveWordsView(ctx) {
   );
   createForm.addEventListener('submit', async (event) => {
     event.preventDefault();
+    const values = formValues(createForm);
     setFormBusy(createForm, true, '添加中…');
-    try { await api.post('/api/admin/sensitive-words', formValues(createForm)); ctx.toast('敏感词已添加，已即时生效'); ctx.refresh(); }
+    try { await api.post('/api/admin/sensitive-words', values); ctx.toast('敏感词已添加，已即时生效'); ctx.refresh(); }
     catch (error) { ctx.toast(error.message, 'error'); setFormBusy(createForm, false); }
   });
 

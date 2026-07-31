@@ -98,8 +98,9 @@ function novelForm(ctx, novel = null) {
     h('div', { className: 'form-actions' }, h('a', { className: 'button secondary', href: creating ? '/studio/novels' : `/studio/novels/${novel.id}`, dataset: { link: '' }, text: '取消' }), h('button', { className: 'button', type: 'submit', text: creating ? '创建草稿' : '保存修改' }))
   );
   form.addEventListener('submit', async (event) => {
-    event.preventDefault(); setFormBusy(form, true, creating ? '创建中…' : '保存中…');
+    event.preventDefault();
     const values = formValues(form);
+    setFormBusy(form, true, creating ? '创建中…' : '保存中…');
     values.tags = values.tags.split(/[,，]/).map((item) => item.trim()).filter(Boolean);
     try {
       const result = creating ? await api.post('/api/studio/novels', values) : await api.patch(`/api/studio/novels/${novel.id}`, values);
@@ -123,8 +124,11 @@ function coverPanel(ctx, novel) {
     } } }) : null)
   );
   form.addEventListener('submit', async (event) => {
-    event.preventDefault(); setFormBusy(form, true, '上传中…');
-    try { await api.upload(`/api/studio/novels/${novel.id}/cover`, new FormData(form)); ctx.toast('封面已更新'); ctx.refresh(); }
+    event.preventDefault();
+    // 先取 FormData 再禁用：文件控件被 disabled 后 FormData 会跳过它，导致空上传。
+    const data = new FormData(form);
+    setFormBusy(form, true, '上传中…');
+    try { await api.upload(`/api/studio/novels/${novel.id}/cover`, data); ctx.toast('封面已更新'); ctx.refresh(); }
     catch (error) { ctx.toast(error.message, 'error'); setFormBusy(form, false); }
   });
   return h('section', { className: 'card panel' }, h('h2', { text: '作品封面' }), form);
@@ -215,9 +219,11 @@ function chapterEditor(ctx, novel, chapter = null) {
     )
   );
   form.addEventListener('submit', async (event) => {
-    event.preventDefault(); setFormBusy(form, true, '保存中…');
+    event.preventDefault();
+    const values = formValues(form);
+    setFormBusy(form, true, '保存中…');
     try {
-      const result = creating ? await api.post(`/api/studio/novels/${novel.id}/chapters`, formValues(form)) : await api.patch(`/api/studio/chapters/${chapter.id}`, formValues(form));
+      const result = creating ? await api.post(`/api/studio/novels/${novel.id}/chapters`, values) : await api.patch(`/api/studio/chapters/${chapter.id}`, values);
       ctx.toast(creating ? '章节草稿已创建' : '章节已保存');
       ctx.navigate(`/studio/chapters/${result.chapter.id}`, { replace: creating });
     } catch (error) { ctx.toast(error.message, 'error'); setFormBusy(form, false); }

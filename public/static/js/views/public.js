@@ -186,9 +186,10 @@ function commentNode(comment, ctx, onReload) {
       if (form) { form.remove(); return; }
       form = h('form', { className: 'reply-form' }, h('textarea', { name: 'content', maxlength: 1000, required: true, placeholder: `回复 ${comment.author?.displayName || '这位读者'}` }), h('div', { className: 'form-actions' }, h('button', { className: 'button small', type: 'submit', text: '发送回复' })));
       form.addEventListener('submit', async (event) => {
-        event.preventDefault(); setFormBusy(form, true, '发送中…');
+        event.preventDefault();
+        const values = formValues(form);
+        setFormBusy(form, true, '发送中…');
         try {
-          const values = formValues(form);
           const result = await api.post('/api/comments', { novelId: ctx.novelId, chapterId: ctx.chapterId || '', parentId: comment.id, content: values.content });
           ctx.toast(result.message || '回复已发送'); await onReload();
         } catch (error) { ctx.toast(error.message, 'error'); setFormBusy(form, false); }
@@ -220,8 +221,10 @@ async function reportDialog(ctx, targetType, targetId) {
   );
   ctx.modal('举报内容', form, { actions: false });
   form.addEventListener('submit', async (event) => {
-    event.preventDefault(); setFormBusy(form, true, '提交中…');
-    try { const result = await api.post('/api/reports', { targetType, targetId, ...formValues(form) }); ctx.closeModal(); ctx.toast(result.message || '举报已提交'); }
+    event.preventDefault();
+    const values = formValues(form);
+    setFormBusy(form, true, '提交中…');
+    try { const result = await api.post('/api/reports', { targetType, targetId, ...values }); ctx.closeModal(); ctx.toast(result.message || '举报已提交'); }
     catch (error) { ctx.toast(error.message, 'error'); setFormBusy(form, false); }
   });
 }
@@ -236,8 +239,10 @@ export function commentsSection(ctx, novelId, chapterId = '') {
       if (ctx.user) {
         const form = h('form', { className: 'card comment-form' }, field('content', '发表评论', { type: 'textarea', attrs: { maxlength: 1000, required: true }, placeholder: '友善交流，认真表达你的阅读感受' }), h('div', { className: 'form-actions' }, h('button', { className: 'button', type: 'submit', text: '发布评论' })));
         form.addEventListener('submit', async (event) => {
-          event.preventDefault(); setFormBusy(form, true, '发布中…');
-          try { const result = await api.post('/api/comments', { novelId, chapterId, content: formValues(form).content }); ctx.toast(result.message || '评论已发布'); await load(1); }
+          event.preventDefault();
+          const values = formValues(form);
+          setFormBusy(form, true, '发布中…');
+          try { const result = await api.post('/api/comments', { novelId, chapterId, content: values.content }); ctx.toast(result.message || '评论已发布'); await load(1); }
           catch (error) { ctx.toast(error.message, 'error'); setFormBusy(form, false); }
         });
         content.append(form);

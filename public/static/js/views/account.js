@@ -143,8 +143,11 @@ export async function meView(ctx) {
     h('div', { className: 'form-actions' }, h('button', { className: 'button', type: 'submit', text: '保存资料' }))
   );
   profileForm.addEventListener('submit', async (event) => {
-    event.preventDefault(); setFormBusy(profileForm, true, '保存中…');
-    try { const result = await api.patch('/api/auth/profile', formValues(profileForm)); ctx.setUser(result.user); ctx.toast('个人资料已保存'); }
+    event.preventDefault();
+    // 先读值再禁用：FormData 会跳过 disabled 控件，顺序反了会提交空对象。
+    const values = formValues(profileForm);
+    setFormBusy(profileForm, true, '保存中…');
+    try { const result = await api.patch('/api/auth/profile', values); ctx.setUser(result.user); ctx.toast('个人资料已保存'); }
     catch (error) { ctx.toast(error.message, 'error'); } finally { setFormBusy(profileForm, false); }
   });
   const passwordForm = h('form', { attrs: { novalidate: '' } },
@@ -153,8 +156,11 @@ export async function meView(ctx) {
     h('div', { className: 'form-actions' }, h('button', { className: 'button', type: 'submit', text: '修改密码' }))
   );
   passwordForm.addEventListener('submit', async (event) => {
-    event.preventDefault(); setFormBusy(passwordForm, true, '修改中…');
-    try { const result = await api.post('/api/auth/change-password', formValues(passwordForm)); ctx.setUser(result.user); passwordForm.reset(); ctx.toast('密码已修改，其他会话已退出'); }
+    event.preventDefault();
+    // 先读值再禁用：FormData 会跳过 disabled 控件，顺序反了会提交空对象。
+    const values = formValues(passwordForm);
+    setFormBusy(passwordForm, true, '修改中…');
+    try { const result = await api.post('/api/auth/change-password', values); ctx.setUser(result.user); passwordForm.reset(); ctx.toast('密码已修改，其他会话已退出'); }
     catch (error) { ctx.toast(error.message, 'error'); } finally { setFormBusy(passwordForm, false); }
   });
   const security = h('div', {}, passwordForm, h('hr'), h('div', { className: 'list-row' },
